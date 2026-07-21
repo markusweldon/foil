@@ -1,0 +1,125 @@
+.table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-height: 420px;
+  padding: 20px 16px 28px;
+}
+
+.playZone {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.playLabel {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+
+.playStack {
+  position: relative;
+  width: var(--card-width);
+  height: calc(var(--card-height) + 48px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.stackSlot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+}
+
+.emptyStack {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(var(--card-width) + 16px);
+  height: calc(var(--card-height) + 8px);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  animation: stackPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes stackPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(200, 220, 255, 0.15);
+  }
+}
+
+.emptyHint {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.handRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 920px;
+  min-height: calc(var(--card-height) + 20px);
+  perspective: 1200px;
+  padding-top: 8px;
+}
+
+.handSlot {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: calc(var(--card-overlap) * -1);
+}
+
+.handSlot:first-child {
+  margin-left: 0;
+}
+
+@media (max-width: 900px) {
+  .table {
+    min-height: 380px;
+    overflow-x: auto;
+  }
+
+  .handRow {
+    justify-content: flex-start;
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyStack {
+    animation: none;
+  }
+}

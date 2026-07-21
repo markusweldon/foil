@@ -1,0 +1,122 @@
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #030208;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.blob1 {
+  width: 70vmax;
+  height: 70vmax;
+  top: -20%;
+  left: -15%;
+  background: radial-gradient(circle, rgba(140, 50, 220, 0.55) 0%, transparent 60%);
+  animation: drift1 24s ease-in-out infinite;
+}
+
+.blob2 {
+  width: 65vmax;
+  height: 65vmax;
+  bottom: -25%;
+  right: -15%;
+  background: radial-gradient(circle, rgba(0, 200, 150, 0.45) 0%, transparent 60%);
+  animation: drift2 28s ease-in-out infinite;
+}
+
+.blob3 {
+  width: 55vmax;
+  height: 55vmax;
+  top: 35%;
+  left: 30%;
+  background: radial-gradient(circle, rgba(200, 70, 160, 0.4) 0%, transparent 60%);
+  animation: drift3 20s ease-in-out infinite;
+}
+
+.swirl {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 0, 110, 0.07),
+    rgba(255, 149, 0, 0.06),
+    rgba(0, 255, 136, 0.07),
+    rgba(0, 204, 255, 0.06),
+    rgba(136, 102, 255, 0.07),
+    rgba(255, 0, 110, 0.07)
+  );
+  animation: spin 48s linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 45%, rgba(3, 2, 8, 0.75) 100%);
+  pointer-events: none;
+}
+
+.noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+@keyframes drift1 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(12%, 8%, 0);
+  }
+}
+
+@keyframes drift2 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-10%, -12%, 0);
+  }
+}
+
+@keyframes drift3 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(8%, -6%, 0);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .swirl {
+    animation: none;
+  }
+}

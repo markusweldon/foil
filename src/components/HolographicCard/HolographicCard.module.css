@@ -1,0 +1,219 @@
+.card {
+  --rotate-x: 0deg;
+  --rotate-y: 0deg;
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --holo-shift: 50%;
+  position: relative;
+  width: var(--card-width);
+  height: var(--card-height);
+  flex-shrink: 0;
+  contain: layout style;
+}
+
+.parallel .inner {
+  transform: rotateX(2deg) translateZ(0);
+}
+
+.hovered.parallel .inner,
+.hovered.stacked .inner {
+  transform: rotateX(var(--rotate-x)) rotateY(var(--rotate-y)) translateY(-10px) translateZ(0);
+}
+
+.stacked .inner {
+  transform: translateZ(0);
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  transition: transform 0.18s ease-out, box-shadow 0.2s ease;
+  cursor: pointer;
+  overflow: hidden;
+  background: #050505;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.07);
+  contain: paint;
+}
+
+.selected .inner {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.2),
+    0 0 24px rgba(255, 0, 200, 0.25),
+    0 0 40px rgba(0, 200, 255, 0.18),
+    0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.disabled .inner {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.frame {
+  position: absolute;
+  inset: 5px;
+  border-radius: calc(var(--radius-md) - 3px);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#050505, #050505) padding-box,
+    var(--holo-gradient) border-box;
+  background-size: 100% 100%, 200% 200%;
+  background-position: 0 0, var(--holo-shift) 50%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.foilWash {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 0deg at var(--pointer-x) var(--pointer-y),
+    #ff006e,
+    #ff9500,
+    #ffe600,
+    #00ff88,
+    #00ccff,
+    #8866ff,
+    #ff006e
+  );
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hovered .foilWash {
+  opacity: 0.35;
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.08) 20%,
+    transparent 50%
+  );
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hovered .shine {
+  opacity: 1;
+}
+
+.face {
+  position: relative;
+  z-index: 5;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 14px;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #0a0a0a 0%, #030303 100%);
+}
+
+.corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.cornerBottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+  align-self: flex-end;
+  transform: rotate(180deg);
+}
+
+.holoText {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  background: var(--holo-gradient);
+  background-size: 200% 200%;
+  background-position: var(--holo-shift) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.suitSmall {
+  font-size: 1rem;
+}
+
+.centerArt {
+  position: relative;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+}
+
+.holoRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#050505, #050505) padding-box,
+    var(--holo-gradient) border-box;
+  background-size: 100% 100%, 200% 200%;
+  background-position: 0 0, var(--holo-shift) 50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.centerSuit {
+  font-size: 2.8rem;
+  line-height: 1;
+  z-index: 1;
+}
+
+.centerRank {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    transition: box-shadow 0.2s ease;
+  }
+
+  .foilWash,
+  .shine {
+    transition: none;
+  }
+}

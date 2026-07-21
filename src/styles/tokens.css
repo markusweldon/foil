@@ -1,0 +1,31 @@
+:root {
+  --color-bg: #030208;
+  --color-bg-elevated: rgba(0, 0, 0, 0.6);
+  --color-surface: rgba(255, 255, 255, 0.06);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-text: #f0ecff;
+  --color-text-muted: rgba(240, 236, 255, 0.55);
+  --color-accent: #7afcff;
+  --color-accent-warm: #ff6ec7;
+  --color-mint: #5fffd0;
+  --color-magenta: #d060ff;
+  --color-gold: #ffe066;
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+  --card-width: 120px;
+  --card-height: 172px;
+  --card-overlap: 40px;
+  --holo-gradient: linear-gradient(
+    125deg,
+    #ff006e 0%,
+    #ff6b00 14%,
+    #ffe600 28%,
+    #00ff88 42%,
+    #00cfff 57%,
+    #8866ff 71%,
+    #ff006e 100%
+  );
+}
