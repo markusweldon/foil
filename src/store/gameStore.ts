@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { createDeck, drawCards, shuffleDeck } from '../game/deck';
-import { evaluateHand } from '../game/poker';
+import { boosts, preview } from '../game/boost';
 import { getRoundConfig, isFinalRound } from '../game/rounds';
-import { HAND_LABELS, scoreHand } from '../game/scoring';
+
 import type { Card, GamePhase, HandRank, PlayResult } from '../game/types';
 import { HAND_SIZE, MAX_DISCARD_CARDS, MAX_PLAY_CARDS } from '../game/types';
 
@@ -11,7 +11,12 @@ interface LastPlay {
   label: string;
 }
 
+export const currents = ['hearts', 'clubs', 'diamonds', 'spades'] as const;
 interface GameState {
+  mods: number[];
+  offers: number[];
+  current: number;
+  choose: (id: number) => void;
   phase: GamePhase;
   roundIndex: number;
   roundScore: number;
@@ -30,16 +35,30 @@ interface GameState {
   playSelected: () => void;
 }
 
-function dealToHand(deck: Card[], hand: Card[]): { deck: Card[]; hand: Card[] } {
+function dealToHand(
+  deck: Card[],
+  hand: Card[],
+): { deck: Card[]; hand: Card[] } {
   const needed = HAND_SIZE - hand.length;
   if (needed <= 0) return { deck, hand };
   const { drawn, remaining } = drawCards(deck, needed);
   return { deck: remaining, hand: [...hand, ...drawn] };
 }
 
-function startRound(roundIndex: number, deck: Card[]): Pick<
+function startRound(
+  roundIndex: number,
+  deck: Card[],
+): Pick<
   GameState,
-  'roundIndex' | 'roundScore' | 'handsRemaining' | 'hand' | 'deck' | 'targetScore' | 'discardUsed' | 'selectedIds' | 'lastPlay'
+  | 'roundIndex'
+  | 'roundScore'
+  | 'handsRemaining'
+  | 'hand'
+  | 'deck'
+  | 'targetScore'
+  | 'discardUsed'
+  | 'selectedIds'
+  | 'lastPlay'
 > {
   const config = getRoundConfig(roundIndex);
   const { drawn, remaining } = drawCards(deck, HAND_SIZE);
@@ -57,6 +76,19 @@ function startRound(roundIndex: number, deck: Card[]): Pick<
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
+  mods: [],
+  offers: [],
+  current: 0,
+  choose: (id) => {
+    const state = get();
+    if (!state.offers.includes(id)) return;
+    set({
+      ...startRound(state.roundIndex + 1, shuffleDeck(createDeck())),
+      offers: [],
+      mods: [...state.mods, id],
+      current: (state.current + 1) % 4,
+    });
+  },
   phase: 'title',
   roundIndex: 0,
   roundScore: 0,
@@ -75,12 +107,20 @@ export const useGameStore = create<GameState>((set, get) => ({
       phase: 'playing',
       runTotal: 0,
       ...startRound(0, deck),
+      mods: [],
+      offers: [],
+      current: 0,
     });
   },
 
   toggleSelect: (cardId) => {
     const { phase, selectedIds } = get();
-    if (phase !== 'playing') return;
+    if (
+      get().offers.length ||
+      !get().hand.some((c) => c.id === cardId) ||
+      phase !== 'playing'
+    )
+      return;
 
     if (selectedIds.includes(cardId)) {
       set({ selectedIds: selectedIds.filter((id) => id !== cardId) });
@@ -95,12 +135,18 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   discardSelected: () => {
     const state = get();
-    if (state.phase !== 'playing') return;
+    if (state.offers.length || state.phase !== 'playing') return;
     if (state.discardUsed) return;
-    if (state.selectedIds.length === 0 || state.selectedIds.length > MAX_DISCARD_CARDS) return;
+    if (
+      state.selectedIds.length === 0 ||
+      state.selectedIds.length > MAX_DISCARD_CARDS
+    )
+      return;
 
     const selectedSet = new Set(state.selectedIds);
-    const remainingHand = state.hand.filter((card) => !selectedSet.has(card.id));
+    const remainingHand = state.hand.filter(
+      (card) => !selectedSet.has(card.id),
+    );
     const { deck, hand } = dealToHand(state.deck, remainingHand);
 
     set({
@@ -108,77 +154,56 @@ export const useGameStore = create<GameState>((set, get) => ({
       deck,
       selectedIds: [],
       discardUsed: true,
-      lastPlay: null,
+      lastPlay: state.lastPlay,
     });
   },
 
   playSelected: () => {
     const state = get();
-    if (state.phase !== 'playing') return;
-    if (state.selectedIds.length === 0 || state.selectedIds.length > MAX_PLAY_CARDS) return;
+    if (state.offers.length || state.phase !== 'playing') return;
+    if (
+      state.selectedIds.length === 0 ||
+      state.selectedIds.length > MAX_PLAY_CARDS
+    )
+      return;
 
     const selectedSet = new Set(state.selectedIds);
     const playedCards = state.hand.filter((card) => selectedSet.has(card.id));
-    const evaluation = evaluateHand(playedCards);
-    const baseScore = scoreHand(evaluation.rank);
-    const totalScore = baseScore;
+    const lastPlay = preview(
+      playedCards,
+      state.mods,
+      currents[state.current],
+      state.handsRemaining,
+      state.lastPlay?.result.handRank,
+    );
+    const { totalScore } = lastPlay.result;
     const newRoundScore = state.roundScore + totalScore;
     const newRunTotal = state.runTotal + totalScore;
     const handsRemaining = state.handsRemaining - 1;
 
-    const remainingHand = state.hand.filter((card) => !selectedSet.has(card.id));
+    const remainingHand = state.hand.filter(
+      (card) => !selectedSet.has(card.id),
+    );
     const { deck, hand } = dealToHand(state.deck, remainingHand);
 
-    const lastPlay: LastPlay = {
-      result: {
-        handRank: evaluation.rank,
-        baseScore,
-        totalScore,
-      },
-      label: HAND_LABELS[evaluation.rank],
-    };
-
-    if (newRoundScore >= state.targetScore) {
-      if (isFinalRound(state.roundIndex)) {
-        set({
-          phase: 'won',
-          roundScore: newRoundScore,
-          runTotal: newRunTotal,
-          handsRemaining,
-          hand,
-          deck,
-          selectedIds: [],
-          discardUsed: false,
-          lastPlay,
-        });
-        return;
+    const cleared = newRoundScore >= state.targetScore;
+    const offers: number[] = [];
+    if (cleared && !isFinalRound(state.roundIndex)) {
+      const pool = boosts
+        .map((_, i) => i)
+        .filter((i) => !state.mods.includes(i));
+      while (offers.length < 3) {
+        offers.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
       }
-
-      const nextRound = startRound(state.roundIndex + 1, deck);
-      set({
-        phase: 'playing',
-        runTotal: newRunTotal,
-        ...nextRound,
-        lastPlay,
-      });
-      return;
     }
-
-    if (handsRemaining <= 0) {
-      set({
-        phase: 'lost',
-        roundScore: newRoundScore,
-        runTotal: newRunTotal,
-        handsRemaining,
-        hand,
-        deck,
-        selectedIds: [],
-        lastPlay,
-      });
-      return;
-    }
-
     set({
+      phase: cleared
+        ? offers.length
+          ? 'playing'
+          : 'won'
+        : handsRemaining
+          ? 'playing'
+          : 'lost',
       roundScore: newRoundScore,
       runTotal: newRunTotal,
       handsRemaining,
@@ -187,11 +212,15 @@ export const useGameStore = create<GameState>((set, get) => ({
       selectedIds: [],
       discardUsed: false,
       lastPlay,
+      offers,
+      current: (state.current + 1) % currents.length,
     });
   },
 }));
 
-export function canDiscard(state: Pick<GameState, 'discardUsed' | 'selectedIds'>): boolean {
+export function canDiscard(
+  state: Pick<GameState, 'discardUsed' | 'selectedIds'>,
+): boolean {
   return (
     !state.discardUsed &&
     state.selectedIds.length > 0 &&
@@ -200,7 +229,9 @@ export function canDiscard(state: Pick<GameState, 'discardUsed' | 'selectedIds'>
 }
 
 export function canPlay(state: Pick<GameState, 'selectedIds'>): boolean {
-  return state.selectedIds.length > 0 && state.selectedIds.length <= MAX_PLAY_CARDS;
+  return (
+    state.selectedIds.length > 0 && state.selectedIds.length <= MAX_PLAY_CARDS
+  );
 }
 
 export type { HandRank };
