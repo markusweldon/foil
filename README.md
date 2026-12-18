@@ -1,13 +1,54 @@
-# Foil
+<div align="center">
 
-A five-round neon poker roguelike. Pick up to five cards, preview the score, then play or redraw. Each round starts with a fresh deck and four hands. Clear targets of 100, 155, 210, 275 and 350 points. Pick one of three random boosts between rounds. Boosts stack for the duration of your run.
+# FOIL
 
-![Foil gameplay](./public/table.webp)
+**Five rounds. Four hands per round. One suit that keeps changing.**
 
-Only cards forming the best poker combination score. Add their ranks (capped at 10) to the hand base shown in Help. The glowing suit awards 10 extra points per scoring card of that suit and rotates after each play. Discard up to three cards once per hand. Click the deck to see remaining cards or the bonus to inspect your boosts. Keys 1–8 select cards and Escape clears a selection. Refresh starts a new run.
+[![Play Foil](https://img.shields.io/badge/▶%20%20PLAY%20FOIL-65EDFF?style=for-the-badge&labelColor=150B31)](https://playfoil.vercel.app/)
 
-## Development
+[![Foil gameplay — discarding a club, drawing a fifth heart, scoring a flush and choosing a boost](./docs/foil.gif)](https://playfoil.vercel.app/)
 
-React, TypeScript, Zustand, Vite and Vitest. Run `npm install`, then `npm run dev`. Run `npm test` and `npm run build` before publishing. Vercel uses the Vite preset, production branch `master`, output directory `dist`.
+**[playfoil.vercel.app](https://playfoil.vercel.app/)** · [Still screenshot](./public/table.webp) · [Run locally](#run-locally)
 
-MIT. Chakra Petch is distributed under the SIL Open Font License in public/chakra-license.txt.
+</div>
+
+## Chase the glowing suit
+
+You’ve got four hearts and the bonus is on hearts. Play now and it moves to clubs. Discard instead and you get another shot at the flush while hearts still pay extra.
+
+In Foil, the suit rotates after every **play**. A **discard** leaves it in place. In the replay above, the 7♥ completes the flush for **123 points** — 35 for the flush, 38 in card values and 50 for five glowing hearts.
+
+| Round | 01 | 02 | 03 | 04 | 05 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Target | 100 | 155 | 210 | 275 | 350 |
+
+Each round starts with a fresh deck. Beat the target in four hands or fewer, then pick one of three boosts to keep for the rest of the run. Clear round five to win.
+
+## Build a combo
+
+- **Ruby + Wild Current** gives each scoring heart 30 bonus points when hearts glow. Ruby adds 10 for red cards and Wild Current doubles the usual suit bonus to 20.
+- **Echo + Afterburn** rewards a repeat finish. Match your previous hand type for 25 extra points, then triple the entire score on your fourth hand.
+
+## At the table
+
+| Action | Control |
+| --- | --- |
+| Preview a hand | Tap up to five cards or press `1`–`8`. Tap a selected card to return it. |
+| Clear your selection | Press `Esc`. |
+| Redraw | Select up to three cards and choose **Discard** once per hand. |
+| Score | Choose **Play hand**. Only cards in the combination score, but every selected card leaves your hand. |
+| Check your odds | Tap the deck to see which cards remain. |
+| Check scoring and boosts | Tap **?** for base scores or the glowing suit for active boosts. |
+
+## Run locally
+
+```sh
+git clone https://github.com/markusweldon/foil.git
+cd foil
+npm install
+npm run dev
+```
+
+Run `npm test` for the Vitest suite and `npm run build` for the production bundle. Vercel deploys `master` to [playfoil.vercel.app](https://playfoil.vercel.app/).
+
+Built with React, TypeScript, Zustand and Vite. [MIT](./LICENSE) · [Chakra Petch license](./public/chakra-license.txt)
