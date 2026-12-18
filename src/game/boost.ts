@@ -10,7 +10,7 @@ export const boosts = [
   ['Royalty', 'Add 18 points per scoring J, Q or K.'],
   ['Spectrum', 'Double the base points of five-card combinations.'],
   ['Echo', 'Add 25 points when you repeat the previous hand type.'],
-  ['Wild current', 'Double the bonus for the glowing suit.'],
+  ['Wild current', 'Double the points from the bonus suit.'],
 ];
 
 export function preview(

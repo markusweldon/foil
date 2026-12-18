@@ -8,46 +8,8 @@ import type { Card, HandRank } from './game/types';
 import { motion, MotionConfig } from 'framer-motion';
 import './neon.css';
 
+import { Cat, Pip, Print } from './Print';
 const symbols = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
-function Ornament({ back = false }: { back?: boolean }) {
-  return (
-    <svg className="engraving" aria-hidden="true" viewBox="0 0 100 144">
-      <g fill="none" stroke="currentColor" strokeWidth=".6">
-        <rect x="4" y="4" width="92" height="136" rx="6" />
-        <path d="M28 7h14l8 4 8-4h14 M28 137h14l8-4 8 4h14" />
-        {[0, 180].map((a) => (
-          <g key={a} transform={'rotate(' + a + ' 50 72)'}>
-            <path d="M7 43v22l3 7-3 7v22M67 12Q89 12 89 34M75 8H92V25M73 17Q84 17 84 28" />
-            <path
-              fill="currentColor"
-              d="M82 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM50 5l2 2-2 2-2-2z"
-            />
-          </g>
-        ))}
-        {back && (
-          <>
-            {Array.from({ length: 12 }, (_, i) => (
-              <ellipse
-                key={i}
-                cx="50"
-                cy="72"
-                rx="17"
-                ry="38"
-                transform={'rotate(' + i * 15 + ' 50 72)'}
-              />
-            ))}
-            <path d="M50 12L90 72L50 132L10 72Z M50 20L87 72L50 124L13 72Z" />
-            <circle cx="50" cy="72" r="20" fill="#211444" />
-            <path
-              fill="currentColor"
-              d="M50 54l4 14 12 4-12 4-4 14-4-14-12-4 12-4z"
-            />
-          </>
-        )}
-      </g>
-    </svg>
-  );
-}
 function Face({ card }: { card: Card }) {
   const { rank, suit } = card;
   const hot = game((s) => currents[s.current] === suit);
@@ -66,16 +28,7 @@ function Face({ card }: { card: Card }) {
         );
       }}
     >
-      <Ornament />
-      <b>
-        {rank}
-        <small>{symbols[suit]}</small>
-      </b>
-      <span className="gem" />
-      <b>
-        {rank}
-        <small>{symbols[suit]}</small>
-      </b>
+      <Print card={card} />
     </motion.button>
   );
 }
@@ -86,9 +39,9 @@ function tone(freq: number) {
     const ctx = (audio ??= new AudioContext());
     const osc = ctx.createOscillator(),
       gain = ctx.createGain();
-    osc.type = 'triangle';
+    osc.type = 'square';
     osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.13, ctx.currentTime);
+    gain.gain.setValueAtTime(0.048, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.19);
     osc.connect(gain).connect(ctx.destination);
     osc.start();
@@ -157,7 +110,7 @@ export default function App() {
             );
         }}
       >
-        <div className="dust" aria-hidden="true">
+        <div className="rain" aria-hidden="true">
           {Array.from({ length: 26 }, (_, i) => (
             <i
               key={i}
@@ -170,9 +123,7 @@ export default function App() {
           ))}
         </div>
         <header>
-          <div className="logo">
-            F<span>O</span>IL
-          </div>
+          <div className="logo">FOIL</div>
           <div className="round">
             <div>
               Round <strong>{s.roundIndex + 1}</strong> / {ROUNDS.length}
@@ -218,7 +169,7 @@ export default function App() {
         </header>
         <aside>
           <section>
-            <label>Round score</label>
+            <label>Score</label>
             <strong key={s.roundScore}>{s.roundScore}</strong>
             <div className="meter">
               <div
@@ -242,7 +193,7 @@ export default function App() {
           </section>
           <button className="bonus" onClick={() => show('Boosts')}>
             <span role="img" aria-label={suit} className={suit}>
-              <span className="gem" />
+              <Pip suit={suit} />
             </span>
             <div>
               <label>Bonus suit</label> +{s.mods.includes(7) ? 20 : 10} /
@@ -253,7 +204,7 @@ export default function App() {
         <div className="zone">
           <div className="slots">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i}>{picks[i] ? <Face card={picks[i]} /> : '✦'}</div>
+              <div key={i}>{picks[i] ? <Face card={picks[i]} /> : '+'}</div>
             ))}
           </div>
           {s.lastPlay && (
@@ -281,7 +232,8 @@ export default function App() {
         </div>
         <button className="deck" onClick={() => show('Draw pile')}>
           <div>
-            <Ornament back />
+            <Cat />
+            <span>F</span>
           </div>
           {s.deck.length} / 52
         </button>
@@ -388,8 +340,7 @@ export default function App() {
             ))}
           {!panel && (
             <p>
-              Round score {s.roundScore} / {s.targetScore} · Run total{' '}
-              {s.runTotal}
+              Score {s.roundScore} / {s.targetScore} · Run total {s.runTotal}
             </p>
           )}
           {!panel && !!s.offers.length && (
