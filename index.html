@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://playfoil.vercel.app/" />
+    <script>
+      if (location.hostname === 'foil-blue.vercel.app') {
+        const destination = new URL(location.href);
+        destination.hostname = 'playfoil.vercel.app';
+        location.replace(destination.href);
+      }
+    </script>
     <title>Foil — Holographic Card Game</title>
   </head>
   <body>
